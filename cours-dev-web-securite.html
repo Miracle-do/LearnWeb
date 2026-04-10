@@ -1,0 +1,2132 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DevSec Academy — Cours Complet</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=JetBrains+Mono:wght@300;400;600&family=Literata:ital,wght@0,300;0,400;1,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --surface: #111118;
+    --surface2: #16161f;
+    --border: #1e1e2e;
+    --accent: #00e5ff;
+    --accent2: #ff6b35;
+    --accent3: #a855f7;
+    --text: #e2e2f0;
+    --muted: #6b6b8a;
+    --green: #00ff88;
+    --yellow: #ffd60a;
+    --red: #ff4757;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Literata', Georgia, serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* GRID NOISE BACKGROUND */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(0,229,255,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,229,255,0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* ===== SIDEBAR ===== */
+  .sidebar {
+    position: fixed;
+    left: 0; top: 0; bottom: 0;
+    width: 280px;
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    z-index: 100;
+    overflow-y: auto;
+  }
+
+  .logo {
+    padding: 28px 24px 20px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .logo-text {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 1.4rem;
+    color: var(--accent);
+    letter-spacing: -0.5px;
+  }
+
+  .logo-sub {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.65rem;
+    color: var(--muted);
+    margin-top: 4px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+
+  .progress-bar-wrap {
+    padding: 16px 24px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .progress-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.65rem;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 8px;
+    display: flex;
+    justify-content: space-between;
+  }
+
+  .progress-track {
+    height: 3px;
+    background: var(--border);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--accent3));
+    border-radius: 2px;
+    transition: width 0.4s ease;
+  }
+
+  .nav-section {
+    padding: 12px 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .nav-section-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.6rem;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    padding: 8px 24px 4px;
+  }
+
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 24px;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-family: 'Syne', sans-serif;
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--muted);
+    border-left: 2px solid transparent;
+    position: relative;
+  }
+
+  .nav-item:hover { color: var(--text); background: var(--surface2); }
+  .nav-item.active { color: var(--accent); border-left-color: var(--accent); background: rgba(0,229,255,0.05); }
+  .nav-item.done { color: var(--green); }
+  .nav-item.done::after {
+    content: '✓';
+    margin-left: auto;
+    font-size: 0.7rem;
+  }
+
+  .nav-icon { font-size: 0.9rem; width: 18px; text-align: center; flex-shrink: 0; }
+
+  /* ===== MAIN CONTENT ===== */
+  .main {
+    margin-left: 280px;
+    min-height: 100vh;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* ===== TOP BAR ===== */
+  .topbar {
+    position: sticky;
+    top: 0;
+    background: rgba(10,10,15,0.92);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    padding: 14px 48px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    z-index: 50;
+  }
+
+  .breadcrumb {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.72rem;
+    color: var(--muted);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .breadcrumb span { color: var(--accent); }
+
+  .difficulty-badge {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.65rem;
+    padding: 4px 12px;
+    border-radius: 20px;
+    border: 1px solid;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    font-weight: 600;
+  }
+
+  .badge-debutant { color: var(--green); border-color: var(--green); background: rgba(0,255,136,0.06); }
+  .badge-intermediaire { color: var(--yellow); border-color: var(--yellow); background: rgba(255,214,10,0.06); }
+  .badge-avance { color: var(--accent2); border-color: var(--accent2); background: rgba(255,107,53,0.06); }
+  .badge-expert { color: var(--red); border-color: var(--red); background: rgba(255,71,87,0.06); }
+
+  /* ===== CONTENT AREA ===== */
+  .content {
+    padding: 48px 48px 80px;
+    max-width: 900px;
+  }
+
+  /* ===== HERO ===== */
+  .module-hero {
+    margin-bottom: 48px;
+  }
+
+  .module-number {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.7rem;
+    color: var(--accent);
+    text-transform: uppercase;
+    letter-spacing: 3px;
+    margin-bottom: 12px;
+  }
+
+  .module-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 2.8rem;
+    font-weight: 800;
+    line-height: 1.1;
+    letter-spacing: -1px;
+    margin-bottom: 16px;
+  }
+
+  .module-desc {
+    font-size: 1.05rem;
+    line-height: 1.75;
+    color: rgba(226,226,240,0.7);
+    max-width: 680px;
+    font-weight: 300;
+  }
+
+  .meta-row {
+    display: flex;
+    gap: 24px;
+    margin-top: 24px;
+    flex-wrap: wrap;
+  }
+
+  .meta-chip {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.68rem;
+    color: var(--muted);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .meta-chip b { color: var(--text); }
+
+  /* ===== CONTENT BLOCKS ===== */
+  .section {
+    margin-bottom: 40px;
+  }
+
+  .section-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.3rem;
+    font-weight: 700;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .section-title::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  p {
+    line-height: 1.8;
+    color: rgba(226,226,240,0.82);
+    margin-bottom: 14px;
+    font-size: 0.97rem;
+  }
+
+  /* CALLOUT BOXES */
+  .callout {
+    border-radius: 8px;
+    padding: 18px 22px;
+    margin: 20px 0;
+    border-left: 3px solid;
+    font-size: 0.92rem;
+    line-height: 1.7;
+  }
+
+  .callout-info { background: rgba(0,229,255,0.06); border-color: var(--accent); }
+  .callout-warn { background: rgba(255,214,10,0.06); border-color: var(--yellow); }
+  .callout-danger { background: rgba(255,71,87,0.06); border-color: var(--red); }
+  .callout-tip { background: rgba(0,255,136,0.06); border-color: var(--green); }
+
+  .callout-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.65rem;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    font-weight: 600;
+    margin-bottom: 8px;
+  }
+
+  .callout-info .callout-label { color: var(--accent); }
+  .callout-warn .callout-label { color: var(--yellow); }
+  .callout-danger .callout-label { color: var(--red); }
+  .callout-tip .callout-label { color: var(--green); }
+
+  /* CODE BLOCKS */
+  .code-block {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    margin: 20px 0;
+    overflow: hidden;
+  }
+
+  .code-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 16px;
+    border-bottom: 1px solid var(--border);
+    background: rgba(255,255,255,0.02);
+  }
+
+  .code-lang {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.65rem;
+    color: var(--accent);
+    text-transform: uppercase;
+    letter-spacing: 2px;
+  }
+
+  .copy-btn {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.65rem;
+    color: var(--muted);
+    background: none;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 3px 10px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .copy-btn:hover { color: var(--accent); border-color: var(--accent); }
+
+  pre {
+    padding: 20px 20px;
+    overflow-x: auto;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.82rem;
+    line-height: 1.7;
+    color: var(--text);
+  }
+
+  .kw { color: var(--accent3); }
+  .str { color: var(--green); }
+  .fn { color: var(--accent); }
+  .cm { color: var(--muted); font-style: italic; }
+  .num { color: var(--accent2); }
+  .tag { color: var(--red); }
+  .attr { color: var(--yellow); }
+
+  /* CONCEPT CARDS GRID */
+  .cards-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 14px;
+    margin: 20px 0;
+  }
+
+  .concept-card {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 20px;
+    transition: all 0.25s;
+    cursor: default;
+  }
+
+  .concept-card:hover {
+    border-color: var(--accent);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(0,229,255,0.08);
+  }
+
+  .card-icon { font-size: 1.6rem; margin-bottom: 10px; }
+
+  .card-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 700;
+    margin-bottom: 6px;
+  }
+
+  .card-desc {
+    font-size: 0.8rem;
+    color: var(--muted);
+    line-height: 1.6;
+    font-family: 'Literata', serif;
+  }
+
+  /* TIMELINE / ROADMAP */
+  .timeline {
+    position: relative;
+    padding-left: 28px;
+    margin: 20px 0;
+  }
+
+  .timeline::before {
+    content: '';
+    position: absolute;
+    left: 9px;
+    top: 0; bottom: 0;
+    width: 1px;
+    background: var(--border);
+  }
+
+  .tl-item {
+    position: relative;
+    margin-bottom: 24px;
+  }
+
+  .tl-dot {
+    position: absolute;
+    left: -24px;
+    top: 4px;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--accent);
+    border: 2px solid var(--bg);
+    box-shadow: 0 0 0 1px var(--accent);
+  }
+
+  .tl-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+
+  .tl-desc {
+    font-size: 0.83rem;
+    color: var(--muted);
+    line-height: 1.6;
+  }
+
+  /* QUIZ BLOCK */
+  .quiz-block {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 24px;
+    margin: 28px 0;
+  }
+
+  .quiz-q {
+    font-family: 'Syne', sans-serif;
+    font-size: 1rem;
+    font-weight: 700;
+    margin-bottom: 16px;
+  }
+
+  .quiz-options { display: flex; flex-direction: column; gap: 8px; }
+
+  .quiz-opt {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 14px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-size: 0.88rem;
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  .quiz-opt:hover { border-color: var(--accent); background: rgba(0,229,255,0.04); }
+  .quiz-opt.correct { border-color: var(--green); background: rgba(0,255,136,0.08); color: var(--green); }
+  .quiz-opt.wrong { border-color: var(--red); background: rgba(255,71,87,0.08); color: var(--red); }
+
+  .quiz-opt-key {
+    font-weight: 600;
+    color: var(--accent);
+    min-width: 20px;
+  }
+
+  .quiz-feedback {
+    margin-top: 12px;
+    font-size: 0.83rem;
+    padding: 10px 14px;
+    border-radius: 6px;
+    display: none;
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  .quiz-feedback.show { display: block; }
+  .quiz-feedback.ok { background: rgba(0,255,136,0.08); color: var(--green); border: 1px solid var(--green); }
+  .quiz-feedback.ko { background: rgba(255,71,87,0.08); color: var(--red); border: 1px solid var(--red); }
+
+  /* BREADCRUMB NAV BOTTOM */
+  .bottom-nav {
+    display: flex;
+    gap: 12px;
+    margin-top: 60px;
+    padding-top: 32px;
+    border-top: 1px solid var(--border);
+  }
+
+  .btn {
+    font-family: 'Syne', sans-serif;
+    font-size: 0.82rem;
+    font-weight: 700;
+    padding: 11px 22px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.2s;
+    border: none;
+    letter-spacing: 0.3px;
+  }
+
+  .btn-primary {
+    background: var(--accent);
+    color: var(--bg);
+  }
+
+  .btn-primary:hover { background: #33ebff; transform: translateY(-1px); }
+
+  .btn-ghost {
+    background: transparent;
+    color: var(--muted);
+    border: 1px solid var(--border);
+  }
+
+  .btn-ghost:hover { color: var(--text); border-color: var(--muted); }
+
+  /* TABLE */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 20px 0;
+    font-size: 0.85rem;
+  }
+
+  th {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.65rem;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: var(--muted);
+    padding: 10px 14px;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+  }
+
+  td {
+    padding: 11px 14px;
+    border-bottom: 1px solid rgba(30,30,46,0.6);
+    color: rgba(226,226,240,0.8);
+    vertical-align: top;
+    line-height: 1.5;
+  }
+
+  tr:hover td { background: rgba(255,255,255,0.02); }
+
+  code {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.82em;
+    background: var(--surface2);
+    color: var(--accent);
+    padding: 2px 6px;
+    border-radius: 3px;
+    border: 1px solid var(--border);
+  }
+
+  ul, ol {
+    padding-left: 20px;
+    margin: 12px 0;
+  }
+
+  li {
+    line-height: 1.75;
+    font-size: 0.93rem;
+    color: rgba(226,226,240,0.82);
+    margin-bottom: 4px;
+  }
+
+  /* MODULES LIST (HOME) */
+  .modules-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 12px;
+    margin-top: 24px;
+  }
+
+  .module-row {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 18px 22px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .module-row:hover {
+    border-color: var(--accent);
+    transform: translateX(4px);
+  }
+
+  .module-row-icon {
+    font-size: 1.6rem;
+    width: 44px;
+    height: 44px;
+    background: var(--surface);
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .module-row-body { flex: 1; }
+
+  .module-row-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 0.95rem;
+    font-weight: 700;
+    margin-bottom: 3px;
+  }
+
+  .module-row-desc {
+    font-size: 0.78rem;
+    color: var(--muted);
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  .module-row-meta {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 4px;
+    flex-shrink: 0;
+  }
+
+  .page { display: none; }
+  .page.active { display: block; }
+
+  /* Animate in */
+  .page.active .content { animation: fadeUp 0.3s ease; }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(12px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Mobile */
+  @media (max-width: 768px) {
+    .sidebar { display: none; }
+    .main { margin-left: 0; }
+    .content { padding: 24px 20px 60px; }
+    .topbar { padding: 12px 20px; }
+    .module-title { font-size: 1.8rem; }
+  }
+
+  /* SCROLLBAR */
+  ::-webkit-scrollbar { width: 5px; height: 5px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="logo">
+    <div class="logo-text">DevSec Academy</div>
+    <div class="logo-sub">by Claude · Édition 2025</div>
+  </div>
+
+  <div class="progress-bar-wrap">
+    <div class="progress-label">
+      <span>Progression</span>
+      <span id="prog-pct">0%</span>
+    </div>
+    <div class="progress-track">
+      <div class="progress-fill" id="prog-fill" style="width:0%"></div>
+    </div>
+  </div>
+
+  <nav id="sidebar-nav">
+    <div class="nav-section">
+      <div class="nav-section-label">🏠 Accueil</div>
+      <div class="nav-item active" data-page="home" onclick="showPage('home',this)">
+        <span class="nav-icon">📚</span> Vue d'ensemble
+      </div>
+    </div>
+
+    <div class="nav-section">
+      <div class="nav-section-label">🌐 Module 1 — Fondations Web</div>
+      <div class="nav-item" data-page="m1-html" onclick="showPage('m1-html',this)">
+        <span class="nav-icon">🧱</span> HTML5 & Sémantique
+      </div>
+      <div class="nav-item" data-page="m1-css" onclick="showPage('m1-css',this)">
+        <span class="nav-icon">🎨</span> CSS3, Flexbox & Grid
+      </div>
+      <div class="nav-item" data-page="m1-js" onclick="showPage('m1-js',this)">
+        <span class="nav-icon">⚡</span> JavaScript Moderne
+      </div>
+    </div>
+
+    <div class="nav-section">
+      <div class="nav-section-label">⚙️ Module 2 — Backend & APIs</div>
+      <div class="nav-item" data-page="m2-node" onclick="showPage('m2-node',this)">
+        <span class="nav-icon">🟢</span> Node.js & Express
+      </div>
+      <div class="nav-item" data-page="m2-bdd" onclick="showPage('m2-bdd',this)">
+        <span class="nav-icon">🗄️</span> Bases de Données
+      </div>
+      <div class="nav-item" data-page="m2-api" onclick="showPage('m2-api',this)">
+        <span class="nav-icon">🔌</span> REST & GraphQL
+      </div>
+    </div>
+
+    <div class="nav-section">
+      <div class="nav-section-label">🔐 Module 3 — Sécurité Web</div>
+      <div class="nav-item" data-page="m3-owasp" onclick="showPage('m3-owasp',this)">
+        <span class="nav-icon">🛡️</span> OWASP Top 10
+      </div>
+      <div class="nav-item" data-page="m3-auth" onclick="showPage('m3-auth',this)">
+        <span class="nav-icon">🔑</span> Auth & JWT & OAuth2
+      </div>
+      <div class="nav-item" data-page="m3-pentest" onclick="showPage('m3-pentest',this)">
+        <span class="nav-icon">🕵️</span> Pentest & Ethical Hacking
+      </div>
+      <div class="nav-item" data-page="m3-crypto" onclick="showPage('m3-crypto',this)">
+        <span class="nav-icon">🔒</span> Cryptographie
+      </div>
+    </div>
+
+    <div class="nav-section">
+      <div class="nav-section-label">🚀 Module 4 — DevOps & Cloud</div>
+      <div class="nav-item" data-page="m4-docker" onclick="showPage('m4-docker',this)">
+        <span class="nav-icon">🐳</span> Docker & Conteneurs
+      </div>
+      <div class="nav-item" data-page="m4-cicd" onclick="showPage('m4-cicd',this)">
+        <span class="nav-icon">🔄</span> CI/CD & GitHub Actions
+      </div>
+      <div class="nav-item" data-page="m4-cloud" onclick="showPage('m4-cloud',this)">
+        <span class="nav-icon">☁️</span> Cloud & Architecture
+      </div>
+    </div>
+  </nav>
+</aside>
+
+<!-- MAIN -->
+<div class="main">
+
+  <!-- HOME PAGE -->
+  <div id="page-home" class="page active">
+    <div class="topbar">
+      <div class="breadcrumb">DevSec Academy <span>/ Accueil</span></div>
+    </div>
+    <div class="content">
+      <div class="module-hero">
+        <div class="module-number">// PROGRAMME COMPLET</div>
+        <h1 class="module-title">Développeur Web<br>& Expert Sécurité</h1>
+        <p class="module-desc">
+          Un cursus structuré en 4 modules, 13 chapitres, conçu pour te mener du niveau débutant jusqu'aux standards des certifications professionnelles — RNCP, AWS, CEH, CompTIA Security+.
+        </p>
+        <div class="meta-row">
+          <div class="meta-chip">⏱ <b>~120h</b> de contenu</div>
+          <div class="meta-chip">📖 <b>13</b> chapitres</div>
+          <div class="meta-chip">💻 <b>Exemples</b> de code réels</div>
+          <div class="meta-chip">🏆 <b>Niveau</b> Certifications</div>
+        </div>
+      </div>
+
+      <div class="section">
+        <h2 class="section-title">Roadmap du cursus</h2>
+        <div class="modules-grid">
+
+          <div class="module-row" onclick="showPage('m1-html', document.querySelector('[data-page=m1-html]'))">
+            <div class="module-row-icon">🌐</div>
+            <div class="module-row-body">
+              <div class="module-row-title">Module 1 — Fondations Web</div>
+              <div class="module-row-desc">HTML5 · CSS3 · JavaScript ES2024 · DOM · Fetch API</div>
+            </div>
+            <div class="module-row-meta">
+              <span class="difficulty-badge badge-debutant">Débutant</span>
+            </div>
+          </div>
+
+          <div class="module-row" onclick="showPage('m2-node', document.querySelector('[data-page=m2-node]'))">
+            <div class="module-row-icon">⚙️</div>
+            <div class="module-row-body">
+              <div class="module-row-title">Module 2 — Backend & APIs</div>
+              <div class="module-row-desc">Node.js · Express · SQL/NoSQL · REST · GraphQL</div>
+            </div>
+            <div class="module-row-meta">
+              <span class="difficulty-badge badge-intermediaire">Intermédiaire</span>
+            </div>
+          </div>
+
+          <div class="module-row" onclick="showPage('m3-owasp', document.querySelector('[data-page=m3-owasp]'))">
+            <div class="module-row-icon">🔐</div>
+            <div class="module-row-body">
+              <div class="module-row-title">Module 3 — Sécurité Web</div>
+              <div class="module-row-desc">OWASP · JWT · OAuth2 · Pentest · Cryptographie</div>
+            </div>
+            <div class="module-row-meta">
+              <span class="difficulty-badge badge-avance">Avancé</span>
+            </div>
+          </div>
+
+          <div class="module-row" onclick="showPage('m4-docker', document.querySelector('[data-page=m4-docker]'))">
+            <div class="module-row-icon">🚀</div>
+            <div class="module-row-body">
+              <div class="module-row-title">Module 4 — DevOps & Cloud</div>
+              <div class="module-row-desc">Docker · CI/CD · GitHub Actions · AWS · Architecture</div>
+            </div>
+            <div class="module-row-meta">
+              <span class="difficulty-badge badge-expert">Expert</span>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <div class="section">
+        <h2 class="section-title">Certifications visées</h2>
+        <table>
+          <thead><tr><th>Certification</th><th>Organisme</th><th>Domaine</th><th>Niveau</th></tr></thead>
+          <tbody>
+            <tr><td><b>RNCP Développeur Web</b></td><td>France Compétences</td><td>Full Stack</td><td>Bac+2 / +3</td></tr>
+            <tr><td><b>AWS Certified Developer</b></td><td>Amazon</td><td>Cloud</td><td>Associé</td></tr>
+            <tr><td><b>CompTIA Security+</b></td><td>CompTIA</td><td>Cybersécurité</td><td>Entrée Pro</td></tr>
+            <tr><td><b>CEH v12</b></td><td>EC-Council</td><td>Ethical Hacking</td><td>Avancé</td></tr>
+            <tr><td><b>OSCP</b></td><td>Offensive Security</td><td>Pentest</td><td>Expert</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="callout callout-tip">
+        <div class="callout-label">💡 Conseil de départ</div>
+        Navigue dans l'ordre. Chaque module s'appuie sur le précédent. N'hésite pas à refaire les exercices et les quiz. La répétition espacée est la clé de la mémorisation durable.
+      </div>
+    </div>
+  </div>
+
+  <!-- M1 HTML -->
+  <div id="page-m1-html" class="page">
+    <div class="topbar">
+      <div class="breadcrumb">Module 1 <span>/ HTML5 & Sémantique</span></div>
+      <span class="difficulty-badge badge-debutant">Débutant</span>
+    </div>
+    <div class="content">
+      <div class="module-hero">
+        <div class="module-number">// MODULE 1.1</div>
+        <h1 class="module-title">HTML5 &<br>Sémantique Web</h1>
+        <p class="module-desc">HTML est la colonne vertébrale de tout site web. Maîtriser sa sémantique, c'est construire des pages accessibles, bien référencées et maintenables.</p>
+        <div class="meta-row">
+          <div class="meta-chip">⏱ <b>8h</b></div>
+          <div class="meta-chip">🎯 <b>Accessibilité · SEO · Standards W3C</b></div>
+        </div>
+      </div>
+
+      <div class="section">
+        <h2 class="section-title">Structure d'une page HTML5</h2>
+        <p>HTML (HyperText Markup Language) structure le contenu web via des <strong>balises</strong>. HTML5, introduit en 2014, apporte des éléments sémantiques qui donnent du <em>sens</em> au contenu.</p>
+        <div class="code-block">
+          <div class="code-header"><span class="code-lang">HTML</span><button class="copy-btn" onclick="copyCode(this)">Copier</button></div>
+          <pre><span class="cm">&lt;!-- Structure minimale HTML5 --&gt;</span>
+<span class="tag">&lt;!DOCTYPE html&gt;</span>
+<span class="tag">&lt;html</span> <span class="attr">lang</span>=<span class="str">"fr"</span><span class="tag">&gt;</span>
+  <span class="tag">&lt;head&gt;</span>
+    <span class="tag">&lt;meta</span> <span class="attr">charset</span>=<span class="str">"UTF-8"</span><span class="tag">&gt;</span>
+    <span class="tag">&lt;meta</span> <span class="attr">name</span>=<span class="str">"viewport"</span> <span class="attr">content</span>=<span class="str">"width=device-width, initial-scale=1.0"</span><span class="tag">&gt;</span>
+    <span class="tag">&lt;title&gt;</span>Ma Page<span class="tag">&lt;/title&gt;</span>
+  <span class="tag">&lt;/head&gt;</span>
+  <span class="tag">&lt;body&gt;</span>
+    <span class="tag">&lt;header&gt;</span><span class="cm">&lt;!-- En-tête du site --&gt;</span><span class="tag">&lt;/header&gt;</span>
+    <span class="tag">&lt;nav&gt;</span><span class="cm">&lt;!-- Navigation principale --&gt;</span><span class="tag">&lt;/nav&gt;</span>
+    <span class="tag">&lt;main&gt;</span>
+      <span class="tag">&lt;article&gt;</span><span class="cm">&lt;!-- Contenu indépendant --&gt;</span><span class="tag">&lt;/article&gt;</span>
+      <span class="tag">&lt;aside&gt;</span><span class="cm">&lt;!-- Contenu complémentaire --&gt;</span><span class="tag">&lt;/aside&gt;</span>
+    <span class="tag">&lt;/main&gt;</span>
+    <span class="tag">&lt;footer&gt;</span><span class="cm">&lt;!-- Pied de page --&gt;</span><span class="tag">&lt;/footer&gt;</span>
+  <span class="tag">&lt;/body&gt;</span>
+<span class="tag">&lt;/html&gt;</span></pre>
+        </div>
+        <div class="callout callout-info">
+          <div class="callout-label">ℹ️ Pourquoi la sémantique ?</div>
+          Les moteurs de recherche (Google, Bing) et les lecteurs d'écran (accessibilité) comprennent mieux une page bien structurée. Utiliser <code>&lt;nav&gt;</code> plutôt que <code>&lt;div class="nav"&gt;</code> améliore concrètement ton SEO.
+        </div>
+      </div>
+
+      <div class="section">
+        <h2 class="section-title">Balises essentielles HTML5</h2>
+        <div class="cards-grid">
+          <div class="concept-card">
+            <div class="card-icon">🏗️</div>
+            <div class="card-title">Structure</div>
+            <div class="card-desc"><code>header</code>, <code>main</code>, <code>footer</code>, <code>section</code>, <code>article</code>, <code>aside</code>, <code>nav</code></div>
+          </div>
+          <div class="concept-card">
+            <div class="card-icon">📝</div>
+            <div class="card-title">Texte</div>
+            <div class="card-desc"><code>h1-h6</code>, <code>p</code>, <code>strong</code>, <code>em</code>, <code>blockquote</code>, <code>cite</code>, <code>time</code></div>
+          </div>
+          <div class="concept-card">
+            <div class="card-icon">🖼️</div>
+            <div class="card-title">Médias</div>
+            <div class="card-desc"><code>img</code>, <code>figure</code>, <code>figcaption</code>, <code>video</code>, <code>audio</code>, <code>picture</code></div>
+          </div>
+          <div class="concept-card">
+            <div class="card-icon">📋</div>
+            <div class="card-title">Formulaires</div>
+            <div class="card-desc"><code>form</code>, <code>input</code>, <code>label</code>, <code>select</code>, <code>textarea</code>, <code>fieldset</code></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section">
+        <h2 class="section-title">Formulaires avancés HTML5</h2>
+        <p>HTML5 introduit des types d'input natifs qui valident les données côté client sans JavaScript :</p>
+        <div class="code-block">
+          <div class="code-header"><span class="code-lang">HTML</span><button class="copy-btn" onclick="copyCode(this)">Copier</button></div>
+          <pre><span class="tag">&lt;form</span> <span class="attr">action</span>=<span class="str">"/register"</span> <span class="attr">method</span>=<span class="str">"POST"</span> <span class="attr">novalidate</span><span class="tag">&gt;</span>
+
+  <span class="tag">&lt;label</span> <span class="attr">for</span>=<span class="str">"email"</span><span class="tag">&gt;</span>Email<span class="tag">&lt;/label&gt;</span>
+  <span class="tag">&lt;input</span> <span class="attr">type</span>=<span class="str">"email"</span> <span class="attr">id</span>=<span class="str">"email"</span> <span class="attr">name</span>=<span class="str">"email"</span>
+         <span class="attr">required</span> <span class="attr">autocomplete</span>=<span class="str">"email"</span>
+         <span class="attr">pattern</span>=<span class="str">"[a-z0-9._%+\-]+@[a-z0-9.\-]+\.[a-z]{2,}$"</span><span class="tag">&gt;</span>
+
+  <span class="tag">&lt;label</span> <span class="attr">for</span>=<span class="str">"age"</span><span class="tag">&gt;</span>Âge<span class="tag">&lt;/label&gt;</span>
+  <span class="tag">&lt;input</span> <span class="attr">type</span>=<span class="str">"number"</span> <span class="attr">id</span>=<span class="str">"age"</span> <span class="attr">min</span>=<span class="str">"18"</span> <span class="attr">max</span>=<span class="str">"99"</span><span class="tag">&gt;</span>
+
+  <span class="tag">&lt;button</span> <span class="attr">type</span>=<span class="str">"submit"</span><span class="tag">&gt;</span>S'inscrire<span class="tag">&lt;/button&gt;</span>
+
+<span class="tag">&lt;/form&gt;</span></pre>
+        </div>
+        <div class="callout callout-warn">
+          <div class="callout-label">⚠️ Attention</div>
+          La validation HTML5 <strong>ne remplace JAMAIS</strong> la validation côté serveur. Un attaquant peut contourner toute validation client. Valide TOUJOURS les données côté backend.
+        </div>
+      </div>
+
+      <div class="section">
+        <h2 class="section-title">♿ Accessibilité (WCAG 2.1)</h2>
+        <p>L'accessibilité est une exigence légale dans de nombreux pays et une bonne pratique universelle. Les normes WCAG (Web Content Accessibility Guidelines) définissent 4 principes : <strong>Perceptible, Opérable, Compréhensible, Robuste</strong>.</p>
+        <div class="timeline">
+          <div class="tl-item">
+            <div class="tl-dot"></div>
+            <div class="tl-title">Attributs ARIA</div>
+            <div class="tl-desc">Utilisez <code>aria-label</code>, <code>aria-describedby</code>, <code>role</code> pour enrichir la sémantique des éléments non-HTML5.</div>
+          </div>
+          <div class="tl-item">
+            <div class="tl-dot"></div>
+            <div class="tl-title">Textes alternatifs</div>
+            <div class="tl-desc">Chaque image doit avoir un <code>alt</code> descriptif. Si l'image est décorative : <code>alt=""</code>.</div>
+          </div>
+          <div class="tl-item">
+            <div class="tl-dot"></div>
+            <div class="tl-title">Contraste des couleurs</div>
+            <div class="tl-desc">Ratio minimum 4.5:1 pour le texte normal, 3:1 pour le grand texte (WCAG AA).</div>
+          </div>
+          <div class="tl-item">
+            <div class="tl-dot"></div>
+            <div class="tl-title">Navigation au clavier</div>
+            <div class="tl-desc">Tous les éléments interactifs doivent être accessibles via Tab et avoir un <code>focus</code> visible.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- QUIZ -->
+      <div class="quiz-block">
+        <div class="quiz-q">❓ Quelle balise est la plus appropriée pour le menu de navigation principal ?</div>
+        <div class="quiz-options" id="quiz-html">
+          <div class="quiz-opt" onclick="checkQuiz('quiz-html', this, false)"><span class="quiz-opt-key">A</span> &lt;div class="menu"&gt;</div>
+          <div class="quiz-opt" onclick="checkQuiz('quiz-html', this, true)"><span class="quiz-opt-key">B</span> &lt;nav&gt;</div>
+          <div class="quiz-opt" onclick="checkQuiz('quiz-html', this, false)"><span class="quiz-opt-key">C</span> &lt;ul&gt;</div>
+          <div class="quiz-opt" onclick="checkQuiz('quiz-html', this, false)"><span class="quiz-opt-key">D</span> &lt;menu&gt;</div>
+        </div>
+        <div class="quiz-feedback ok" id="quiz-html-ok">✅ Correct ! &lt;nav&gt; est l'élément sémantique HTML5 dédié à la navigation principale.</div>
+        <div class="quiz-feedback ko" id="quiz-html-ko">❌ Pas tout à fait. La bonne réponse est &lt;nav&gt;, l'élément sémantique HTML5 pour la navigation.</div>
+      </div>
+
+      <div class="bottom-nav">
+        <button class="btn btn-ghost" onclick="showPage('home', document.querySelector('[data-page=home]'))">← Retour</button>
+        <button class="btn btn-primary" onclick="markDone('m1-html'); showPage('m1-css', document.querySelector('[data-page=m1-css]'))">Suivant : CSS3 →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- M1 CSS -->
+  <div id="page-m1-css" class="page">
+    <div class="topbar">
+      <div class="breadcrumb">Module 1 <span>/ CSS3, Flexbox & Grid</span></div>
+      <span class="difficulty-badge badge-debutant">Débutant</span>
+    </div>
+    <div class="content">
+      <div class="module-hero">
+        <div class="module-number">// MODULE 1.2</div>
+        <h1 class="module-title">CSS3, Flexbox<br>& Grid Layout</h1>
+        <p class="module-desc">CSS transforme une page brute en interface visuelle. Maîtriser Flexbox et Grid, c'est pouvoir construire n'importe quelle mise en page, responsive et propre.</p>
+      </div>
+
+      <div class="section">
+        <h2 class="section-title">Le modèle de boîte (Box Model)</h2>
+        <p>Tout élément HTML est une boîte rectangulaire composée de :</p>
+        <div class="cards-grid">
+          <div class="concept-card"><div class="card-icon">📦</div><div class="card-title">Content</div><div class="card-desc">Le contenu réel (texte, image). Contrôlé par <code>width</code> et <code>height</code>.</div></div>
+          <div class="concept-card"><div class="card-icon">🟦</div><div class="card-title">Padding</div><div class="card-desc">Espace <em>intérieur</em> entre le contenu et la bordure.</div></div>
+          <div class="concept-card"><div class="card-icon">🟧</div><div class="card-title">Border</div><div class="card-desc">La bordure visible autour de l'élément.</div></div>
+          <div class="concept-card"><div class="card-icon">⬜</div><div class="card-title">Margin</div><div class="card-desc">Espace <em>extérieur</em> entre l'élément et ses voisins.</div></div>
+        </div>
+        <div class="callout callout-tip">
+          <div class="callout-label">💡 Règle d'or</div>
+          Ajoute toujours <code>box-sizing: border-box</code> à tous les éléments. Cela inclut padding et border dans la largeur déclarée et évite des surprises de dimensionnement.
+        </div>
+        <div class="code-block">
+          <div class="code-header"><span class="code-lang">CSS</span><button class="copy-btn" onclick="copyCode(this)">Copier</button></div>
+          <pre><span class="cm">/* Reset universel recommandé */</span>
+*, *::before, *::after {
+  <span class="attr">box-sizing</span>: border-box;
+  <span class="attr">margin</span>: <span class="num">0</span>;
+  <span class="attr">padding</span>: <span class="num">0</span>;
+}
+
+<span class="cm">/* Variables CSS (Custom Properties) */</span>
+:root {
+  <span class="attr">--couleur-primaire</span>: <span class="num">#2563eb</span>;
+  <span class="attr">--espace-base</span>: <span class="num">1rem</span>;
+  <span class="attr">--rayon</span>: <span class="num">8px</span>;
+}</pre>
+        </div>
+      </div>
+
+      <div class="section">
+        <h2 class="section-title">Flexbox — Disposition 1D</h2>
+        <p>Flexbox est idéal pour aligner des éléments sur <strong>un axe</strong> (ligne ou colonne).</p>
+        <div class="code-block">
+          <div class="code-header"><span class="code-lang">CSS</span><button class="copy-btn" onclick="copyCode(this)">Copier</button></div>
+          <pre><span class="cm">/* Conteneur flex */</span>
+.navbar {
+  <span class="attr">display</span>: flex;
+  <span class="attr">justify-content</span>: space-between; <span class="cm">/* axe principal */</span>
+  <span class="attr">align-items</span>: center;            <span class="cm">/* axe croisé */</span>
+  <span class="attr">gap</span>: <span class="num">16px</span>;
+}
+
+<span class="cm">/* Élément flex qui grossit */</span>
+.search-bar {
+  <span class="attr">flex</span>: <span class="num">1</span>;        <span class="cm">/* occupe tout l'espace disponible */</span>
+  <span class="attr">min-width</span>: <span class="num">0</span>;  <span class="cm">/* évite le débordement */</span>
+}
+
+<span class="cm">/* Responsive avec flex-wrap */</span>
+.cards {
+  <span class="attr">display</span>: flex;
+  <span class="attr">flex-wrap</span>: wrap;
+  <span class="attr">gap</span>: <span class="num">20px</span>;
+}
+
+.card {
+  <span class="attr">flex</span>: <span class="num">1 1 280px</span>; <span class="cm">/* grow shrink basis */</span>
+}</pre>
+        </div>
+      </div>
+
+      <div class="section">
+        <h2 class="section-title">CSS Grid — Disposition 2D</h2>
+        <p>Grid est conçu pour des mises en page <strong>bidimensionnelles</strong> complexes.</p>
+        <div class="code-block">
+          <div class="code-header"><span class="code-lang">CSS</span><button class="copy-btn" onclick="copyCode(this)">Copier</button></div>
+          <pre><span class="cm">/* Layout de page classique */</span>
+.page-layout {
+  <span class="attr">display</span>: grid;
+  <span class="attr">grid-template-columns</span>: 240px <span class="fn">1fr</span> 300px;
+  <span class="attr">grid-template-rows</span>: auto <span class="fn">1fr</span> auto;
+  <span class="attr">grid-template-areas</span>:
+    <span class="str">"header  header  header"</span>
+    <span class="str">"sidebar main    aside"</span>
+    <span class="str">"footer  footer  footer"</span>;
+  <span class="attr">min-height</span>: 100vh;
+}
+
+.header { <span class="attr">grid-area</span>: header; }
+.sidebar { <span class="attr">grid-area</span>: sidebar; }
+.main   { <span class="attr">grid-area</span>: main; }
+.aside  { <span class="attr">grid-area</span>: aside; }
+.footer { <span class="attr">grid-area</span>: footer; }
+
+<span class="cm">/* Grille responsive sans media queries ! */</span>
+.auto-grid {
+  <span class="attr">display</span>: grid;
+  <span class="attr">grid-template-columns</span>: <span class="fn">repeat</span>(auto-fit, <span class="fn">minmax</span>(<span class="num">250px</span>, <span class="num">1fr</span>));
+  <span class="attr">gap</span>: <span class="num">24px</span>;
+}</pre>
+        </div>
+      </div>
+
+      <div class="section">
+        <h2 class="section-title">Responsive Design & Media Queries</h2>
+        <div class="code-block">
+          <div class="code-header"><span class="code-lang">CSS</span><button class="copy-btn" onclick="copyCode(this)">Copier</button></div>
+          <pre><span class="cm">/* Approche Mobile-First (recommandée) */</span>
+.container {
+  <span class="attr">width</span>: <span class="num">100%</span>;
+  <span class="attr">padding</span>: <span class="num">0 16px</span>;
+}
+
+<span class="cm">/* Tablette : 768px et plus */</span>
+@<span class="kw">media</span> (min-width: <span class="num">768px</span>) {
+  .container { <span class="attr">max-width</span>: <span class="num">900px</span>; <span class="attr">margin</span>: auto; }
+  .grid { <span class="attr">grid-template-columns</span>: <span class="fn">repeat</span>(<span class="num">2</span>, <span class="num">1fr</span>); }
+}
+
+<span class="cm">/* Desktop : 1200px et plus */</span>
+@<span class="kw">media</span> (min-width: <span class="num">1200px</span>) {
+  .container { <span class="attr">max-width</span>: <span class="num">1200px</span>; }
+  .grid { <span class="attr">grid-template-columns</span>: <span class="fn">repeat</span>(<span class="num">3</span>, <span class="num">1fr</span>); }
+}
+
+<span class="cm">/* Préférence de thème */</span>
+@<span class="kw">media</span> (prefers-color-scheme: dark) {
+  :root { <span class="attr">--bg</span>: <span class="num">#0f0f0f</span>; <span class="attr">--text</span>: <span class="num">#f0f0f0</span>; }
+}</pre>
+        </div>
+      </div>
+
+      <div class="quiz-block">
+        <div class="quiz-q">❓ Quelle propriété CSS permet à un élément flex de prendre tout l'espace disponible ?</div>
+        <div class="quiz-options" id="quiz-css">
+          <div class="quiz-opt" onclick="checkQuiz('quiz-css', this, false)"><span class="quiz-opt-key">A</span> width: 100%</div>
+          <div class="quiz-opt" onclick="checkQuiz('quiz-css', this, true)"><span class="quiz-opt-key">B</span> flex: 1</div>
+          <div class="quiz-opt" onclick="checkQuiz('quiz-css', this, false)"><span class="quiz-opt-key">C</span> flex-grow: auto</div>
+          <div class="quiz-opt" onclick="checkQuiz('quiz-css', this, false)"><span class="quiz-opt-key">D</span> align-self: stretch</div>
+        </div>
+        <div class="quiz-feedback ok" id="quiz-css-ok">✅ Exact ! <code>flex: 1</code> est un raccourci pour <code>flex-grow: 1; flex-shrink: 1; flex-basis: 0%</code>.</div>
+        <div class="quiz-feedback ko" id="quiz-css-ko">❌ La bonne réponse est <code>flex: 1</code>, qui active flex-grow pour prendre tout l'espace disponible.</div>
+      </div>
+
+      <div class="bottom-nav">
+        <button class="btn btn-ghost" onclick="showPage('m1-html', document.querySelector('[data-page=m1-html]'))">← HTML5</button>
+        <button class="btn btn-primary" onclick="markDone('m1-css'); showPage('m1-js', document.querySelector('[data-page=m1-js]'))">Suivant : JavaScript →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- M1 JS -->
+  <div id="page-m1-js" class="page">
+    <div class="topbar">
+      <div class="breadcrumb">Module 1 <span>/ JavaScript Moderne</span></div>
+      <span class="difficulty-badge badge-intermediaire">Intermédiaire</span>
+    </div>
+    <div class="content">
+      <div class="module-hero">
+        <div class="module-number">// MODULE 1.3</div>
+        <h1 class="module-title">JavaScript<br>Moderne (ES2024)</h1>
+        <p class="module-desc">JavaScript est le seul langage natif du navigateur. ES6+ a révolutionné l'écriture du code. Maîtrise l'asynchrone, les closures, les modules et les APIs modernes.</p>
+      </div>
+
+      <div class="section">
+        <h2 class="section-title">Concepts fondamentaux ES6+</h2>
+        <div class="code-block">
+          <div class="code-header"><span class="code-lang">JavaScript</span><button class="copy-btn" onclick="copyCode(this)">Copier</button></div>
+          <pre><span class="cm">// ===== VARIABLES =====</span>
+<span class="kw">const</span> PI = <span class="num">3.14</span>;          <span class="cm">// immuable, portée de bloc</span>
+<span class="kw">let</span> compteur = <span class="num">0</span>;          <span class="cm">// mutable, portée de bloc</span>
+<span class="cm">// var → ÉVITER (portée de fonction, hoisting)</span>
+
+<span class="cm">// ===== DESTRUCTURING =====</span>
+<span class="kw">const</span> { nom, age, ville = <span class="str">'Paris'</span> } = utilisateur;
+<span class="kw">const</span> [premier, second, ...reste] = tableau;
+
+<span class="cm">// ===== SPREAD & REST =====</span>
+<span class="kw">const</span> nouvelObjet = { ...ancien, clé: <span class="str">'valeur'</span> };
+<span class="kw">const</span> fusion = [...tableau1, ...tableau2];
+
+<span class="cm">// ===== TEMPLATE LITERALS =====</span>
+<span class="kw">const</span> msg = <span class="str">`Bonjour <span class="kw">${</span>nom<span class="kw">}</span>, tu as <span class="kw">${</span>age<span class="kw">}</span> ans.`</span>;
+
+<span class="cm">// ===== FONCTIONS FLÉCHÉES =====</span>
+<span class="kw">const</span> <span class="fn">double</span> = x => x * <span class="num">2</span>;
+<span class="kw">const</span> <span class="fn">additionner</span> = (a, b) => a + b;
+
+<span class="cm">// ===== OPTIONAL CHAINING & NULLISH =====</span>
+<span class="kw">const</span> ville = user?.adresse?.ville ?? <span class="str">'Inconnue'</span>;</pre>
+        </div>
+      </div>
+
+      <div class="section">
+        <h2 class="section-title">Programmation Asynchrone</h2>
+        <p>JavaScript est <strong>mono-thread</strong>. L'asynchrone permet d'exécuter des opérations longues (réseau, fichiers) sans bloquer l'interface.</p>
+        <div class="code-block">
+          <div class="code-header"><span class="code-lang">JavaScript</span><button class="copy-btn" onclick="copyCode(this)">Copier</button></div>
+          <pre><span class="cm">// ===== PROMISES =====</span>
+<span class="kw">const</span> promise = <span class="kw">new</span> <span class="fn">Promise</span>((resolve, reject) => {
+  <span class="kw">setTimeout</span>(() => <span class="fn">resolve</span>(<span class="str">'Données reçues'</span>), <span class="num">1000</span>);
+});
+
+<span class="cm">// ===== ASYNC / AWAIT (préféré) =====</span>
+<span class="kw">async function</span> <span class="fn">fetchUtilisateur</span>(id) {
+  <span class="kw">try</span> {
+    <span class="kw">const</span> response = <span class="kw">await</span> <span class="fn">fetch</span>(<span class="str">`/api/users/<span class="kw">${</span>id<span class="kw">}</span>`</span>);
+    
+    <span class="kw">if</span> (!response.ok) {
+      <span class="kw">throw new</span> <span class="fn">Error</span>(<span class="str">`HTTP error: <span class="kw">${</span>response.status<span class="kw">}</span>`</span>);
+    }
+    
+    <span class="kw">const</span> data = <span class="kw">await</span> response.<span class="fn">json</span>();
+    <span class="kw">return</span> data;
+    
+  } <span class="kw">catch</span> (erreur) {
+    console.<span class="fn">error</span>(<span class="str">'Erreur réseau:'</span>, erreur);
+    <span class="kw">throw</span> erreur; <span class="cm">// propager l'erreur</span>
+  }
+}
+
+<span class="cm">// ===== PARALLÈLE avec Promise.all =====</span>
+<span class="kw">const</span> [users, posts, comments] = <span class="kw">await</span> Promise.<span class="fn">all</span>([
+  <span class="fn">fetchUtilisateur</span>(<span class="num">1</span>),
+  <span class="fn">fetchPosts</span>(),
+  <span class="fn">fetchComments</span>()
+]); <span class="cm">// 3 requêtes en parallèle !</span></pre>
+        </div>
+        <div class="callout callout-info">
+          <div class="callout-label">ℹ️ Event Loop</div>
+          JavaScript utilise un <strong>Event Loop</strong> : le code synchrone s'exécute d'abord, puis les callbacks asynchrones (microtasks comme les Promises, puis macrotasks comme setTimeout).
+        </div>
+      </div>
+
+      <div class="section">
+        <h2 class="section-title">Manipulation du DOM</h2>
+        <div class="code-block">
+          <div class="code-header"><span class="code-lang">JavaScript</span><button class="copy-btn" onclick="copyCode(this)">Copier</button></div>
+          <pre><span class="cm">// ===== SÉLECTION =====</span>
+<span class="kw">const</span> btn = document.<span class="fn">querySelector</span>(<span class="str">'#monBouton'</span>);
+<span class="kw">const</span> cards = document.<span class="fn">querySelectorAll</span>(<span class="str">'.card'</span>);
+
+<span class="cm">// ===== MODIFICATION =====</span>
+btn.textContent = <span class="str">'Nouveau texte'</span>;
+btn.classList.<span class="fn">add</span>(<span class="str">'active'</span>);
+btn.style.backgroundColor = <span class="str">'#2563eb'</span>;
+
+<span class="cm">// ===== CRÉATION D'ÉLÉMENTS =====</span>
+<span class="kw">const</span> carte = document.<span class="fn">createElement</span>(<span class="str">'div'</span>);
+carte.className = <span class="str">'card'</span>;
+carte.innerHTML = <span class="str">`
+  &lt;h3&gt;Titre&lt;/h3&gt;
+  &lt;p&gt;Description&lt;/p&gt;
+`</span>;
+document.body.<span class="fn">appendChild</span>(carte);
+
+<span class="cm">// ===== ÉVÉNEMENTS =====</span>
+btn.<span class="fn">addEventListener</span>(<span class="str">'click'</span>, (event) => {
+  event.<span class="fn">preventDefault</span>(); <span class="cm">// annule comportement par défaut</span>
+  console.<span class="fn">log</span>(<span class="str">'Cliqué !'</span>, event.target);
+});
+
+<span class="cm">// ===== DÉLÉGATION D'ÉVÉNEMENTS (optimisation) =====</span>
+document.<span class="fn">getElementById</span>(<span class="str">'liste'</span>).<span class="fn">addEventListener</span>(<span class="str">'click'</span>, e => {
+  <span class="kw">if</span> (e.target.matches(<span class="str">'.item'</span>)) {
+    <span class="fn">traiterItem</span>(e.target);
+  }
+});</pre>
+        </div>
+      </div>
+
+      <div class="section">
+        <h2 class="section-title">Modules ES6 & LocalStorage</h2>
+        <div class="code-block">
+          <div class="code-header"><span class="code-lang">JavaScript</span><button class="copy-btn" onclick="copyCode(this)">Copier</button></div>
+          <pre><span class="cm">// utils.js — EXPORT</span>
+<span class="kw">export const</span> <span class="fn">formaterDate</span> = date =>
+  <span class="kw">new</span> <span class="fn">Intl</span>.DateTimeFormat(<span class="str">'fr-FR'</span>).<span class="fn">format</span>(date);
+
+<span class="kw">export default</span> <span class="kw">class</span> <span class="fn">Panier</span> { ... }
+
+<span class="cm">// main.js — IMPORT</span>
+<span class="kw">import</span> Panier, { formaterDate } <span class="kw">from</span> <span class="str">'./utils.js'</span>;
+
+<span class="cm">// ===== LOCALSTORAGE =====</span>
+<span class="cm">// Stocker (JSON)</span>
+localStorage.<span class="fn">setItem</span>(<span class="str">'user'</span>, JSON.<span class="fn">stringify</span>({ nom: <span class="str">'Ali'</span> }));
+
+<span class="cm">// Récupérer</span>
+<span class="kw">const</span> user = JSON.<span class="fn">parse</span>(localStorage.<span class="fn">getItem</span>(<span class="str">'user'</span>));
+
+<span class="cm">// Supprimer</span>
+localStorage.<span class="fn">removeItem</span>(<span class="str">'user'</span>);</pre>
+        </div>
+      </div>
+
+      <div class="quiz-block">
+        <div class="quiz-q">❓ Quelle méthode permet d'exécuter plusieurs Promises en parallèle et attendre que TOUTES soient résolues ?</div>
+        <div class="quiz-options" id="quiz-js">
+          <div class="quiz-opt" onclick="checkQuiz('quiz-js', this, false)"><span class="quiz-opt-key">A</span> Promise.race()</div>
+          <div class="quiz-opt" onclick="checkQuiz('quiz-js', this, true)"><span class="quiz-opt-key">B</span> Promise.all()</div>
+          <div class="quiz-opt" onclick="checkQuiz('quiz-js', this, false)"><span class="quiz-opt-key">C</span> Promise.any()</div>
+          <div class="quiz-opt" onclick="checkQuiz('quiz-js', this, false)"><span class="quiz-opt-key">D</span> async.parallel()</div>
+        </div>
+        <div class="quiz-feedback ok" id="quiz-js-ok">✅ Parfait ! <code>Promise.all()</code> attend que toutes les promises soient résolues et rejette si l'une échoue.</div>
+        <div class="quiz-feedback ko" id="quiz-js-ko">❌ La bonne réponse est <code>Promise.all()</code>. <code>Promise.race()</code> retourne la première terminée.</div>
+      </div>
+
+      <div class="bottom-nav">
+        <button class="btn btn-ghost" onclick="showPage('m1-css', document.querySelector('[data-page=m1-css]'))">← CSS3</button>
+        <button class="btn btn-primary" onclick="markDone('m1-js'); showPage('m2-node', document.querySelector('[data-page=m2-node]'))">Module 2 : Node.js →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- M2 NODE -->
+  <div id="page-m2-node" class="page">
+    <div class="topbar">
+      <div class="breadcrumb">Module 2 <span>/ Node.js & Express</span></div>
+      <span class="difficulty-badge badge-intermediaire">Intermédiaire</span>
+    </div>
+    <div class="content">
+      <div class="module-hero">
+        <div class="module-number">// MODULE 2.1</div>
+        <h1 class="module-title">Node.js<br>& Express.js</h1>
+        <p class="module-desc">Node.js apporte JavaScript côté serveur. Express.js est le framework web minimaliste le plus utilisé. Ensemble, ils forment la base du développement backend moderne.</p>
+      </div>
+
+      <div class="section">
+        <h2 class="section-title">Architecture Node.js</h2>
+        <div class="cards-grid">
+          <div class="concept-card"><div class="card-icon">🔄</div><div class="card-title">Event-Driven</div><div class="card-desc">Node.js est basé sur des événements. Il enregistre des handlers et les exécute quand l'événement se déclenche.</div></div>
+          <div class="concept-card"><div class="card-icon">⚡</div><div class="card-title">Non-Bloquant</div><div class="card-desc">Les opérations I/O (réseau, fichiers) n'arrêtent pas le thread. Idéal pour de nombreuses connexions simultanées.</div></div>
+          <div class="concept-card"><div class="card-icon">🧵</div><div class="card-title">Single Thread</div><div class="card-desc">Un seul thread JavaScript, mais les opérations système sont déléguées à libuv (C++) en arrière-plan.</div></div>
+          <div class="concept-card"><div class="card-icon">📦</div><div class="card-title">npm / pnpm</div><div class="card-desc">Accès à +2 millions de packages. Utilisez <code>package.json</code> pour gérer les dépendances.</div></div>
+        </div>
+      </div>
+
+      <div class="section">
+        <h2 class="section-title">Créer un serveur Express complet</h2>
+        <div class="code-block">
+          <div class="code-header"><span class="code-lang">JavaScript (Node.js)</span><button class="copy-btn" onclick="copyCode(this)">Copier</button></div>
+          <pre><span class="kw">import</span> express <span class="kw">from</span> <span class="str">'express'</span>;
+<span class="kw">import</span> cors <span class="kw">from</span> <span class="str">'cors'</span>;
+<span class="kw">import</span> helmet <span class="kw">from</span> <span class="str">'helmet'</span>;     <span class="cm">// sécurité HTTP headers</span>
+<span class="kw">import</span> rateLimit <span class="kw">from</span> <span class="str">'express-rate-limit'</span>;
+
+<span class="kw">const</span> app = <span class="fn">express</span>();
+
+<span class="cm">// ===== MIDDLEWARES GLOBAUX =====</span>
+app.<span class="fn">use</span>(<span class="fn">helmet</span>());                    <span class="cm">// Headers de sécurité</span>
+app.<span class="fn">use</span>(<span class="fn">cors</span>({ origin: process.env.FRONTEND_URL }));
+app.<span class="fn">use</span>(express.<span class="fn">json</span>({ limit: <span class="str">'10mb'</span> }));
+
+<span class="cm">// ===== RATE LIMITING =====</span>
+<span class="kw">const</span> limiter = <span class="fn">rateLimit</span>({
+  windowMs: <span class="num">15</span> * <span class="num">60</span> * <span class="num">1000</span>, <span class="cm">// 15 minutes</span>
+  max: <span class="num">100</span>                  <span class="cm">// 100 requêtes max</span>
+});
+app.<span class="fn">use</span>(<span class="str">'/api'</span>, limiter);
+
+<span class="cm">// ===== ROUTES =====</span>
+app.<span class="fn">get</span>(<span class="str">'/api/users'</span>, <span class="kw">async</span> (req, res) => {
+  <span class="kw">try</span> {
+    <span class="kw">const</span> users = <span class="kw">await</span> User.<span class="fn">findAll</span>();
+    res.<span class="fn">json</span>({ success: <span class="kw">true</span>, data: users });
+  } <span class="kw">catch</span> (err) {
+    res.<span class="fn">status</span>(<span class="num">500</span>).<span class="fn">json</span>({ error: err.message });
+  }
+});
+
+app.<span class="fn">post</span>(<span class="str">'/api/users'</span>, <span class="fn">validateBody</span>, <span class="kw">async</span> (req, res) => {
+  <span class="kw">const</span> { nom, email, motDePasse } = req.body;
+  <span class="cm">// ... création utilisateur</span>
+  res.<span class="fn">status</span>(<span class="num">201</span>).<span class="fn">json</span>({ message: <span class="str">'Créé'</span> });
+});
+
+<span class="cm">// ===== GESTION D'ERREURS GLOBALE =====</span>
+app.<span class="fn">use</span>((err, req, res, next) => {
+  console.<span class="fn">error</span>(err.stack);
+  res.<span class="fn">status</span>(err.status || <span class="num">500</span>).<span class="fn">json</span>({
+    error: process.env.NODE_ENV === <span class="str">'production'</span>
+      ? <span class="str">'Erreur interne'</span>
+      : err.message   <span class="cm">// Ne jamais exposer les détails en prod !</span>
+  });
+});
+
+app.<span class="fn">listen</span>(<span class="num">3000</span>, () => console.<span class="fn">log</span>(<span class="str">'Serveur sur :3000'</span>));</pre>
+        </div>
+      </div>
+
+      <div class="section">
+        <h2 class="section-title">Codes HTTP essentiels</h2>
+        <table>
+          <thead><tr><th>Code</th><th>Signification</th><th>Quand l'utiliser</th></tr></thead>
+          <tbody>
+            <tr><td><code>200 OK</code></td><td>Succès</td><td>GET, PUT réussi</td></tr>
+            <tr><td><code>201 Created</code></td><td>Ressource créée</td><td>POST réussi</td></tr>
+            <tr><td><code>204 No Content</code></td><td>Succès sans corps</td><td>DELETE réussi</td></tr>
+            <tr><td><code>400 Bad Request</code></td><td>Données invalides</td><td>Validation échouée</td></tr>
+            <tr><td><code>401 Unauthorized</code></td><td>Non authentifié</td><td>Token manquant/invalide</td></tr>
+            <tr><td><code>403 Forbidden</code></td><td>Non autorisé</td><td>Droits insuffisants</td></tr>
+            <tr><td><code>404 Not Found</code></td><td>Ressource absente</td><td>ID inexistant</td></tr>
+            <tr><td><code>429 Too Many Requests</code></td><td>Rate limit</td><td>Trop de requêtes</td></tr>
+            <tr><td><code>500 Internal Error</code></td><td>Erreur serveur</td><td>Exception non gérée</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="bottom-nav">
+        <button class="btn btn-ghost" onclick="showPage('m1-js', document.querySelector('[data-page=m1-js]'))">← JavaScript</button>
+        <button class="btn btn-primary" onclick="markDone('m2-node'); showPage('m2-bdd', document.querySelector('[data-page=m2-bdd]'))">Suivant : Bases de données →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- M2 BDD -->
+  <div id="page-m2-bdd" class="page">
+    <div class="topbar">
+      <div class="breadcrumb">Module 2 <span>/ Bases de Données</span></div>
+      <span class="difficulty-badge badge-intermediaire">Intermédiaire</span>
+    </div>
+    <div class="content">
+      <div class="module-hero">
+        <div class="module-number">// MODULE 2.2</div>
+        <h1 class="module-title">Bases de<br>Données SQL & NoSQL</h1>
+        <p class="module-desc">Savoir choisir et utiliser la bonne base de données est crucial. SQL pour les données relationnelles structurées, NoSQL pour la flexibilité et la mise à l'échelle.</p>
+      </div>
+
+      <div class="section">
+        <h2 class="section-title">SQL — PostgreSQL</h2>
+        <div class="code-block">
+          <div class="code-header"><span class="code-lang">SQL</span><button class="copy-btn" onclick="copyCode(this)">Copier</button></div>
+          <pre><span class="cm">-- Création de tables avec bonnes pratiques</span>
+<span class="kw">CREATE TABLE</span> utilisateurs (
+  id          <span class="fn">SERIAL PRIMARY KEY</span>,
+  email       <span class="fn">VARCHAR</span>(<span class="num">255</span>) <span class="fn">UNIQUE NOT NULL</span>,
+  nom         <span class="fn">VARCHAR</span>(<span class="num">100</span>) <span class="fn">NOT NULL</span>,
+  mot_de_passe <span class="fn">TEXT NOT NULL</span>,          <span class="cm">-- hashé !</span>
+  role        <span class="fn">VARCHAR</span>(<span class="num">20</span>) <span class="fn">DEFAULT</span> <span class="str">'user'</span>,
+  créé_le     <span class="fn">TIMESTAMP DEFAULT NOW</span>(),
+  actif       <span class="fn">BOOLEAN DEFAULT TRUE</span>
+);
+
+<span class="cm">-- Index pour les performances</span>
+<span class="kw">CREATE INDEX</span> idx_email <span class="kw">ON</span> utilisateurs(email);
+
+<span class="cm">-- Requête JOIN typique</span>
+<span class="kw">SELECT</span>
+  u.nom,
+  u.email,
+  <span class="fn">COUNT</span>(c.id) <span class="kw">AS</span> nb_commandes,
+  <span class="fn">SUM</span>(c.montant) <span class="kw">AS</span> total_depense
+<span class="kw">FROM</span> utilisateurs u
+<span class="kw">LEFT JOIN</span> commandes c <span class="kw">ON</span> c.user_id = u.id
+<span class="kw">WHERE</span> u.actif = <span class="kw">TRUE</span>
+<span class="kw">GROUP BY</span> u.id
+<span class="kw">HAVING</span> <span class="fn">COUNT</span>(c.id) > <span class="num">0</span>
+<span class="kw">ORDER BY</span> total_depense <span class="kw">DESC</span>
+<span class="kw">LIMIT</span> <span class="num">10</span>;</pre>
+        </div>
+      </div>
+
+      <div class="section">
+        <h2 class="section-title">SQL vs NoSQL — Quand choisir ?</h2>
+        <table>
+          <thead><tr><th>Critère</th><th>SQL (PostgreSQL)</th><th>NoSQL (MongoDB)</th></tr></thead>
+          <tbody>
+            <tr><td>Structure</td><td>Schéma fixe, relationnel</td><td>Schéma flexible, documents JSON</td></tr>
+            <tr><td>Transactions</td><td>ACID complet</td><td>Transactions limitées</td></tr>
+            <tr><td>Scalabilité</td><td>Verticale (+ de RAM/CPU)</td><td>Horizontale (+ de serveurs)</td></tr>
+            <tr><td>Cas d'usage</td><td>Finances, e-commerce, ERP</td><td>Catalogue, logs, temps réel</td></tr>
+            <tr><td>Requêtes</td><td>SQL standard, JOIN puissants</td><td>Aggregation pipeline</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="callout callout-danger">
+        <div class="callout-label">🚨 Injection SQL</div>
+        N'interpolez JAMAIS des valeurs utilisateur directement dans une requête SQL. Utilisez TOUJOURS des requêtes préparées (paramètres <code>$1, $2</code> avec pg, ou l'ORM). C'est la vulnérabilité #1 OWASP.
+      </div>
+
+      <div class="code-block">
+        <div class="code-header"><span class="code-lang">JavaScript — Prisma ORM</span><button class="copy-btn" onclick="copyCode(this)">Copier</button></div>
+        <pre><span class="kw">import</span> { PrismaClient } <span class="kw">from</span> <span class="str">'@prisma/client'</span>;
+<span class="kw">const</span> prisma = <span class="kw">new</span> <span class="fn">PrismaClient</span>();
+
+<span class="cm">// SÉCURISÉ — paramètres échappés automatiquement</span>
+<span class="kw">const</span> user = <span class="kw">await</span> prisma.user.<span class="fn">findUnique</span>({
+  where: { email: req.body.email },
+  select: { id: <span class="kw">true</span>, nom: <span class="kw">true</span> } <span class="cm">// jamais le mot de passe !</span>
+});
+
+<span class="kw">const</span> users = <span class="kw">await</span> prisma.user.<span class="fn">findMany</span>({
+  where: { role: <span class="str">'admin'</span>, actif: <span class="kw">true</span> },
+  orderBy: { créé_le: <span class="str">'desc'</span> },
+  take: <span class="num">10</span>,
+  skip: page * <span class="num">10</span> <span class="cm">// pagination</span>
+});</pre>
+      </div>
+
+      <div class="bottom-nav">
+        <button class="btn btn-ghost" onclick="showPage('m2-node', document.querySelector('[data-page=m2-node]'))">← Node.js</button>
+        <button class="btn btn-primary" onclick="markDone('m2-bdd'); showPage('m2-api', document.querySelector('[data-page=m2-api]'))">Suivant : APIs →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- M2 API -->
+  <div id="page-m2-api" class="page">
+    <div class="topbar">
+      <div class="breadcrumb">Module 2 <span>/ REST & GraphQL</span></div>
+      <span class="difficulty-badge badge-intermediaire">Intermédiaire</span>
+    </div>
+    <div class="content">
+      <div class="module-hero">
+        <div class="module-number">// MODULE 2.3</div>
+        <h1 class="module-title">REST API<br>& GraphQL</h1>
+        <p class="module-desc">Les APIs sont le cœur des applications modernes. REST est le standard dominant, GraphQL offre une flexibilité supérieure pour les applications complexes.</p>
+      </div>
+      <div class="section">
+        <h2 class="section-title">Conception d'une REST API</h2>
+        <table>
+          <thead><tr><th>Méthode</th><th>URL</th><th>Action</th><th>Body</th></tr></thead>
+          <tbody>
+            <tr><td><code>GET</code></td><td>/api/articles</td><td>Lister tous</td><td>—</td></tr>
+            <tr><td><code>GET</code></td><td>/api/articles/:id</td><td>Lire un seul</td><td>—</td></tr>
+            <tr><td><code>POST</code></td><td>/api/articles</td><td>Créer</td><td>JSON</td></tr>
+            <tr><td><code>PUT</code></td><td>/api/articles/:id</td><td>Remplacer</td><td>JSON</td></tr>
+            <tr><td><code>PATCH</code></td><td>/api/articles/:id</td><td>Modifier partiellement</td><td>JSON</td></tr>
+            <tr><td><code>DELETE</code></td><td>/api/articles/:id</td><td>Supprimer</td><td>—</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="section">
+        <h2 class="section-title">GraphQL — Requêtes flexibles</h2>
+        <div class="code-block">
+          <div class="code-header"><span class="code-lang">GraphQL</span><button class="copy-btn" onclick="copyCode(this)">Copier</button></div>
+          <pre><span class="cm"># Query — demander exactement ce dont on a besoin</span>
+<span class="kw">query</span> <span class="fn">GetArticle</span>($id: ID!) {
+  article(id: $id) {
+    titre
+    contenu
+    publiéLe
+    auteur {
+      nom
+      avatar        <span class="cm"># seulement ce qu'on veut !</span>
+    }
+    commentaires(limit: 5) {
+      texte
+    }
+  }
+}
+
+<span class="cm"># Mutation — modifier des données</span>
+<span class="kw">mutation</span> <span class="fn">CreateArticle</span>($input: ArticleInput!) {
+  createArticle(input: $input) {
+    id
+    titre
+  }
+}</pre>
+        </div>
+        <div class="callout callout-info">
+          <div class="callout-label">REST vs GraphQL</div>
+          REST est simple et bien compris. GraphQL élimine l'over-fetching et l'under-fetching. Pour une API publique : REST. Pour une app complexe avec beaucoup de relations : GraphQL.
+        </div>
+      </div>
+
+      <div class="bottom-nav">
+        <button class="btn btn-ghost" onclick="showPage('m2-bdd', document.querySelector('[data-page=m2-bdd]'))">← Bases de données</button>
+        <button class="btn btn-primary" onclick="markDone('m2-api'); showPage('m3-owasp', document.querySelector('[data-page=m3-owasp]'))">Module 3 : Sécurité →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- M3 OWASP -->
+  <div id="page-m3-owasp" class="page">
+    <div class="topbar">
+      <div class="breadcrumb">Module 3 <span>/ OWASP Top 10</span></div>
+      <span class="difficulty-badge badge-avance">Avancé</span>
+    </div>
+    <div class="content">
+      <div class="module-hero">
+        <div class="module-number">// MODULE 3.1</div>
+        <h1 class="module-title">OWASP Top 10<br>& Vulnérabilités Web</h1>
+        <p class="module-desc">L'OWASP (Open Web Application Security Project) publie les 10 risques de sécurité les plus critiques. Les connaître — et savoir les contrer — est indispensable.</p>
+        <div class="meta-row">
+          <div class="meta-chip">🎯 <b>CEH · CompTIA Security+ · OSCP</b></div>
+        </div>
+      </div>
+
+      <div class="section">
+        <h2 class="section-title">A01 — Injection SQL</h2>
+        <p>L'injection est l'attaque la plus classique. Elle consiste à insérer du code malveillant dans une requête.</p>
+        <div class="code-block">
+          <div class="code-header"><span class="code-lang">SQL — VULNÉRABLE ❌</span><button class="copy-btn" onclick="copyCode(this)">Copier</button></div>
+          <pre><span class="cm">// DANGEREUX — NE JAMAIS FAIRE</span>
+<span class="kw">const</span> query = <span class="str">`SELECT * FROM users WHERE email = '<span class="kw">${</span>email<span class="kw">}</span>'`</span>;
+<span class="cm">// Si email = "admin'--", la requête devient :</span>
+<span class="cm">// SELECT * FROM users WHERE email = 'admin'--'</span>
+<span class="cm">// → bypasse l'authentification !</span></pre>
+        </div>
+        <div class="code-block">
+          <div class="code-header"><span class="code-lang">SQL — SÉCURISÉ ✅</span><button class="copy-btn" onclick="copyCode(this)">Copier</button></div>
+          <pre><span class="cm">// Requête préparée — paramètres échappés</span>
+<span class="kw">const</span> result = <span class="kw">await</span> db.<span class="fn">query</span>(
+  <span class="str">'SELECT * FROM users WHERE email = $1'</span>,
+  [email]  <span class="cm">// jamais interpolé dans la chaîne</span>
+);</pre>
+        </div>
+      </div>
+
+      <div class="section">
+        <h2 class="section-title">A02 — XSS (Cross-Site Scripting)</h2>
+        <p>L'attaquant injecte du JavaScript malveillant dans la page, exécuté par les autres visiteurs.</p>
+        <div class="code-block">
+          <div class="code-header"><span class="code-lang">JavaScript — PROTECTION XSS</span><button class="copy-btn" onclick="copyCode(this)">Copier</button></div>
+          <pre><span class="cm">// ❌ VULNÉRABLE</span>
+div.innerHTML = userInput; <span class="cm">// exécute le JS de l'utilisateur !</span>
+
+<span class="cm">// ✅ SÉCURISÉ</span>
+div.textContent = userInput; <span class="cm">// encode automatiquement</span>
+
+<span class="cm">// ✅ Si HTML nécessaire : utiliser DOMPurify</span>
+<span class="kw">import</span> DOMPurify <span class="kw">from</span> <span class="str">'dompurify'</span>;
+div.innerHTML = DOMPurify.<span class="fn">sanitize</span>(userInput);
+
+<span class="cm">// ✅ Content Security Policy (header HTTP)</span>
+<span class="cm">// Content-Security-Policy: default-src 'self'; script-src 'self'</span></pre>
+        </div>
+      </div>
+
+      <div class="section">
+        <h2 class="section-title">A07 — Failles d'Authentification</h2>
+        <div class="code-block">
+          <div class="code-header"><span class="code-lang">JavaScript — Hachage de mots de passe</span><button class="copy-btn" onclick="copyCode(this)">Copier</button></div>
+          <pre><span class="kw">import</span> bcrypt <span class="kw">from</span> <span class="str">'bcrypt'</span>;
+
+<span class="cm">// Enregistrement — JAMAIS stocker en clair !</span>
+<span class="kw">const</span> SALT_ROUNDS = <span class="num">12</span>; <span class="cm">// plus c'est élevé, plus c'est lent à brute-forcer</span>
+<span class="kw">const</span> hash = <span class="kw">await</span> bcrypt.<span class="fn">hash</span>(motDePasse, SALT_ROUNDS);
+<span class="kw">await</span> db.<span class="fn">saveUser</span>({ email, motDePasse: hash });
+
+<span class="cm">// Vérification</span>
+<span class="kw">const</span> valide = <span class="kw">await</span> bcrypt.<span class="fn">compare</span>(motDePasseSaisi, hashStocké);
+<span class="kw">if</span> (!valide) <span class="kw">return</span> res.<span class="fn">status</span>(<span class="num">401</span>).<span class="fn">json</span>({ error: <span class="str">'Identifiants invalides'</span> });</pre>
+        </div>
+      </div>
+
+      <div class="section">
+        <h2 class="section-title">Récapitulatif OWASP Top 10 (2021)</h2>
+        <table>
+          <thead><tr><th>#</th><th>Vulnérabilité</th><th>Contre-mesure principale</th></tr></thead>
+          <tbody>
+            <tr><td>A01</td><td>Broken Access Control</td><td>Vérifier permissions côté serveur</td></tr>
+            <tr><td>A02</td><td>Cryptographic Failures</td><td>HTTPS, bcrypt, secrets chiffrés</td></tr>
+            <tr><td>A03</td><td>Injection (SQL, NoSQL, CMD)</td><td>Requêtes préparées, ORM</td></tr>
+            <tr><td>A04</td><td>Insecure Design</td><td>Threat modeling dès la conception</td></tr>
+            <tr><td>A05</td><td>Security Misconfiguration</td><td>Hardening, supprimer defaults</td></tr>
+            <tr><td>A06</td><td>Vulnerable Components</td><td>npm audit, mises à jour régulières</td></tr>
+            <tr><td>A07</td><td>Auth & Session Failures</td><td>bcrypt, MFA, sessions sécurisées</td></tr>
+            <tr><td>A08</td><td>Data Integrity Failures</td><td>Vérifier sources, signer les données</td></tr>
+            <tr><td>A09</td><td>Logging & Monitoring Failures</td><td>Logs centralisés, alertes</td></tr>
+            <tr><td>A10</td><td>SSRF</td><td>Valider/filtrer les URLs côté serveur</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="bottom-nav">
+        <button class="btn btn-ghost" onclick="showPage('m2-api', document.querySelector('[data-page=m2-api]'))">← REST/GraphQL</button>
+        <button class="btn btn-primary" onclick="markDone('m3-owasp'); showPage('m3-auth', document.querySelector('[data-page=m3-auth]'))">Suivant : JWT & Auth →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- M3 AUTH -->
+  <div id="page-m3-auth" class="page">
+    <div class="topbar">
+      <div class="breadcrumb">Module 3 <span>/ Auth, JWT & OAuth2</span></div>
+      <span class="difficulty-badge badge-avance">Avancé</span>
+    </div>
+    <div class="content">
+      <div class="module-hero">
+        <div class="module-number">// MODULE 3.2</div>
+        <h1 class="module-title">Authentification<br>JWT & OAuth 2.0</h1>
+        <p class="module-desc">L'authentification sécurisée est l'un des sujets les plus complexes du web. JWT, OAuth2, et les sessions — comprendre leurs différences et les implémenter correctement.</p>
+      </div>
+
+      <div class="section">
+        <h2 class="section-title">JWT — JSON Web Tokens</h2>
+        <p>Un JWT est un token signé en 3 parties : <code>Header.Payload.Signature</code></p>
+        <div class="code-block">
+          <div class="code-header"><span class="code-lang">JavaScript — JWT</span><button class="copy-btn" onclick="copyCode(this)">Copier</button></div>
+          <pre><span class="kw">import</span> jwt <span class="kw">from</span> <span class="str">'jsonwebtoken'</span>;
+
+<span class="kw">const</span> SECRET = process.env.JWT_SECRET; <span class="cm">// ≥32 chars aléatoires !</span>
+
+<span class="cm">// Générer un token (lors du login)</span>
+<span class="kw">const</span> token = jwt.<span class="fn">sign</span>(
+  { userId: user.id, role: user.role },  <span class="cm">// payload (visible !)</span>
+  SECRET,
+  { expiresIn: <span class="str">'15m'</span> }                  <span class="cm">// access token court</span>
+);
+
+<span class="cm">// Refresh token (longue durée, en DB)</span>
+<span class="kw">const</span> refreshToken = jwt.<span class="fn">sign</span>(
+  { userId: user.id },
+  process.env.REFRESH_SECRET,
+  { expiresIn: <span class="str">'7d'</span> }
+);
+
+<span class="cm">// Middleware de vérification</span>
+<span class="kw">const</span> <span class="fn">authMiddleware</span> = (req, res, next) => {
+  <span class="kw">const</span> token = req.headers.authorization?.<span class="fn">split</span>(<span class="str">' '</span>)[<span class="num">1</span>];
+  <span class="kw">if</span> (!token) <span class="kw">return</span> res.<span class="fn">status</span>(<span class="num">401</span>).<span class="fn">json</span>({ error: <span class="str">'Token requis'</span> });
+  
+  <span class="kw">try</span> {
+    req.user = jwt.<span class="fn">verify</span>(token, SECRET);
+    <span class="fn">next</span>();
+  } <span class="kw">catch</span> {
+    res.<span class="fn">status</span>(<span class="num">401</span>).<span class="fn">json</span>({ error: <span class="str">'Token invalide'</span> });
+  }
+};</pre>
+        </div>
+        <div class="callout callout-danger">
+          <div class="callout-label">🚨 Erreurs JWT fréquentes</div>
+          Ne jamais stocker le JWT dans <code>localStorage</code> (vulnérable au XSS). Utilisez un cookie <code>httpOnly; Secure; SameSite=Strict</code>. Ne jamais mettre de données sensibles dans le payload (il est lisible, juste signé).
+        </div>
+      </div>
+
+      <div class="section">
+        <h2 class="section-title">OAuth 2.0 — "Se connecter avec Google"</h2>
+        <div class="timeline">
+          <div class="tl-item">
+            <div class="tl-dot"></div>
+            <div class="tl-title">1. L'utilisateur clique "Se connecter avec Google"</div>
+            <div class="tl-desc">Ton app redirige vers Google avec client_id, redirect_uri, scope, state (anti-CSRF).</div>
+          </div>
+          <div class="tl-item">
+            <div class="tl-dot"></div>
+            <div class="tl-title">2. L'utilisateur s'authentifie chez Google</div>
+            <div class="tl-desc">Google vérifie l'identité et demande l'autorisation pour les scopes demandés.</div>
+          </div>
+          <div class="tl-item">
+            <div class="tl-dot"></div>
+            <div class="tl-title">3. Google renvoie un code d'autorisation</div>
+            <div class="tl-desc">Redirect vers ton redirect_uri avec <code>?code=XYZ&state=ABC</code>.</div>
+          </div>
+          <div class="tl-item">
+            <div class="tl-dot"></div>
+            <div class="tl-title">4. Ton serveur échange le code contre un access_token</div>
+            <div class="tl-desc">Appel back-channel (serveur → Google) avec le code + client_secret. Jamais côté client !</div>
+          </div>
+          <div class="tl-item">
+            <div class="tl-dot"></div>
+            <div class="tl-title">5. Récupérer les infos utilisateur</div>
+            <div class="tl-desc">Utiliser l'access_token pour appeler l'API Google et obtenir profil, email, etc.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="bottom-nav">
+        <button class="btn btn-ghost" onclick="showPage('m3-owasp', document.querySelector('[data-page=m3-owasp]'))">← OWASP</button>
+        <button class="btn btn-primary" onclick="markDone('m3-auth'); showPage('m3-pentest', document.querySelector('[data-page=m3-pentest]'))">Suivant : Pentest →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- M3 PENTEST -->
+  <div id="page-m3-pentest" class="page">
+    <div class="topbar">
+      <div class="breadcrumb">Module 3 <span>/ Pentest & Ethical Hacking</span></div>
+      <span class="difficulty-badge badge-expert">Expert</span>
+    </div>
+    <div class="content">
+      <div class="module-hero">
+        <div class="module-number">// MODULE 3.3</div>
+        <h1 class="module-title">Pentest &<br>Ethical Hacking</h1>
+        <p class="module-desc">Le test d'intrusion (pentest) consiste à attaquer une cible <em>avec autorisation</em> pour identifier ses failles avant les vrais attaquants. C'est le cœur de la cybersécurité offensive.</p>
+        <div class="callout callout-warn">
+          <div class="callout-label">⚠️ Cadre légal</div>
+          Tester un système SANS autorisation écrite est un crime (loi CFAA, loi Godfrain en France). Ne jamais tester sans un contrat/permission explicite.
+        </div>
+      </div>
+
+      <div class="section">
+        <h2 class="section-title">Phases d'un Pentest</h2>
+        <div class="timeline">
+          <div class="tl-item"><div class="tl-dot"></div><div class="tl-title">1. Reconnaissance (OSINT)</div><div class="tl-desc">Collecte d'informations publiques : WHOIS, DNS, LinkedIn, Shodan, Google Dorks, TheHarvester.</div></div>
+          <div class="tl-item"><div class="tl-dot"></div><div class="tl-title">2. Scanning & Énumération</div><div class="tl-desc">Nmap pour les ports, Nikto pour les vulnérabilités web, dirbuster pour les répertoires cachés.</div></div>
+          <div class="tl-item"><div class="tl-dot"></div><div class="tl-title">3. Exploitation</div><div class="tl-desc">Exploitation des vulnérabilités trouvées : SQLi, XSS, Buffer Overflow, Metasploit.</div></div>
+          <div class="tl-item"><div class="tl-dot"></div><div class="tl-title">4. Post-Exploitation</div><div class="tl-desc">Pivot, élévation de privilèges, persistance — pour mesurer l'impact réel d'une brèche.</div></div>
+          <div class="tl-item"><div class="tl-dot"></div><div class="tl-title">5. Rapport</div><div class="tl-desc">Documentation de chaque vulnérabilité, score CVSS, preuve d'exploitation, recommandations de remédiation.</div></div>
+        </div>
+      </div>
+
+      <div class="section">
+        <h2 class="section-title">Outils essentiels</h2>
+        <div class="cards-grid">
+          <div class="concept-card"><div class="card-icon">🔍</div><div class="card-title">Burp Suite</div><div class="card-desc">Proxy d'interception HTTP. Analyse et modifie les requêtes en temps réel. Standard industrie.</div></div>
+          <div class="concept-card"><div class="card-icon">🗺️</div><div class="card-title">Nmap</div><div class="card-desc">Scanner de réseau. Découvre les ports ouverts, services, OS, versions.</div></div>
+          <div class="concept-card"><div class="card-icon">💥</div><div class="card-title">Metasploit</div><div class="card-desc">Framework d'exploitation. Contient des centaines d'exploits prêts à l'emploi.</div></div>
+          <div class="concept-card"><div class="card-icon">🕷️</div><div class="card-title">SQLmap</div><div class="card-desc">Automatise la détection et l'exploitation des injections SQL.</div></div>
+          <div class="concept-card"><div class="card-icon">🐉</div><div class="card-title">Kali Linux</div><div class="card-desc">Distribution Linux dédiée au pentest. Contient 600+ outils préinstallés.</div></div>
+          <div class="concept-card"><div class="card-icon">🏋️</div><div class="card-title">HackTheBox / TryHackMe</div><div class="card-desc">Plateformes légales d'entraînement au pentest avec machines vulnérables.</div></div>
+        </div>
+      </div>
+
+      <div class="section">
+        <h2 class="section-title">Google Dorks — OSINT</h2>
+        <div class="code-block">
+          <div class="code-header"><span class="code-lang">Google Dorks</span><button class="copy-btn" onclick="copyCode(this)">Copier</button></div>
+          <pre><span class="cm"># Trouver des fichiers exposés</span>
+site:exemple.com filetype:pdf
+site:exemple.com filetype:sql
+
+<span class="cm"># Pages de login</span>
+site:exemple.com inurl:login
+site:exemple.com inurl:admin
+
+<span class="cm"># Configurations exposées</span>
+site:exemple.com inurl:.env
+site:exemple.com "Index of" "config"
+
+<span class="cm"># Caméras / IoT exposés sur Shodan</span>
+<span class="cm"># (utiliser Shodan.io avec un compte)</span>
+port:8080 product:webcam country:FR</pre>
+        </div>
+      </div>
+
+      <div class="bottom-nav">
+        <button class="btn btn-ghost" onclick="showPage('m3-auth', document.querySelector('[data-page=m3-auth]'))">← Auth & JWT</button>
+        <button class="btn btn-primary" onclick="markDone('m3-pentest'); showPage('m3-crypto', document.querySelector('[data-page=m3-crypto]'))">Suivant : Cryptographie →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- M3 CRYPTO -->
+  <div id="page-m3-crypto" class="page">
+    <div class="topbar">
+      <div class="breadcrumb">Module 3 <span>/ Cryptographie</span></div>
+      <span class="difficulty-badge badge-avance">Avancé</span>
+    </div>
+    <div class="content">
+      <div class="module-hero">
+        <div class="module-number">// MODULE 3.4</div>
+        <h1 class="module-title">Cryptographie<br>Appliquée</h1>
+        <p class="module-desc">La cryptographie protège les données en transit et au repos. Comprendre les algorithmes modernes permet de faire les bons choix et d'éviter les erreurs fatales.</p>
+      </div>
+      <div class="section">
+        <h2 class="section-title">Types de chiffrement</h2>
+        <table>
+          <thead><tr><th>Type</th><th>Algorithme</th><th>Usage</th><th>Taille clé</th></tr></thead>
+          <tbody>
+            <tr><td>Symétrique</td><td>AES-256-GCM</td><td>Chiffrer données au repos</td><td>256 bits</td></tr>
+            <tr><td>Asymétrique</td><td>RSA-2048 / RSA-4096</td><td>Échange de clés, signatures</td><td>2048+ bits</td></tr>
+            <tr><td>Asymétrique moderne</td><td>Ed25519 / X25519</td><td>SSH, TLS 1.3</td><td>256 bits</td></tr>
+            <tr><td>Hachage</td><td>SHA-256, SHA-3</td><td>Intégrité, signatures</td><td>256+ bits</td></tr>
+            <tr><td>KDF (mots de passe)</td><td>bcrypt, Argon2id</td><td>Hacher mots de passe</td><td>configurable</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="section">
+        <h2 class="section-title">HTTPS & TLS</h2>
+        <div class="callout callout-info">
+          <div class="callout-label">TLS Handshake simplifié</div>
+          1. Client → Server : "Hello, voici mes cipher suites supportées"<br>
+          2. Server → Client : Certificat SSL (clé publique + identité vérifiée par CA)<br>
+          3. Échange de clé Diffie-Hellman → clé symétrique partagée (ephémère)<br>
+          4. Toute la communication chiffrée avec AES (symétrique, rapide)
+        </div>
+      </div>
+      <div class="bottom-nav">
+        <button class="btn btn-ghost" onclick="showPage('m3-pentest', document.querySelector('[data-page=m3-pentest]'))">← Pentest</button>
+        <button class="btn btn-primary" onclick="markDone('m3-crypto'); showPage('m4-docker', document.querySelector('[data-page=m4-docker]'))">Module 4 : DevOps →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- M4 DOCKER -->
+  <div id="page-m4-docker" class="page">
+    <div class="topbar">
+      <div class="breadcrumb">Module 4 <span>/ Docker & Conteneurs</span></div>
+      <span class="difficulty-badge badge-expert">Expert</span>
+    </div>
+    <div class="content">
+      <div class="module-hero">
+        <div class="module-number">// MODULE 4.1</div>
+        <h1 class="module-title">Docker &<br>Conteneurisation</h1>
+        <p class="module-desc">"Ça marche sur ma machine" est fini avec Docker. Les conteneurs garantissent la reproductibilité des environnements, du développement à la production.</p>
+      </div>
+      <div class="section">
+        <h2 class="section-title">Dockerfile de production</h2>
+        <div class="code-block">
+          <div class="code-header"><span class="code-lang">Dockerfile</span><button class="copy-btn" onclick="copyCode(this)">Copier</button></div>
+          <pre><span class="cm"># Multi-stage build — image légère en production</span>
+<span class="cm"># ÉTAPE 1 — Build</span>
+<span class="kw">FROM</span> node:<span class="num">20</span>-alpine <span class="kw">AS</span> builder
+<span class="kw">WORKDIR</span> /app
+<span class="kw">COPY</span> package*.json ./
+<span class="kw">RUN</span> npm ci --only=production    <span class="cm"># exactement les versions du lock</span>
+<span class="kw">COPY</span> . .
+<span class="kw">RUN</span> npm run build
+
+<span class="cm"># ÉTAPE 2 — Image de production minimale</span>
+<span class="kw">FROM</span> node:<span class="num">20</span>-alpine
+<span class="kw">WORKDIR</span> /app
+
+<span class="cm"># Sécurité : utilisateur non-root</span>
+<span class="kw">RUN</span> addgroup -S appgroup && adduser -S appuser -G appgroup
+<span class="kw">USER</span> appuser
+
+<span class="kw">COPY</span> --from=builder /app/dist ./dist
+<span class="kw">COPY</span> --from=builder /app/node_modules ./node_modules
+
+<span class="kw">EXPOSE</span> <span class="num">3000</span>
+<span class="kw">HEALTHCHECK</span> <span class="kw">CMD</span> wget -qO- http://localhost:3000/health || exit 1
+<span class="kw">CMD</span> ["node", "dist/index.js"]</pre>
+        </div>
+      </div>
+      <div class="section">
+        <h2 class="section-title">Docker Compose — Stack complète</h2>
+        <div class="code-block">
+          <div class="code-header"><span class="code-lang">YAML (docker-compose.yml)</span><button class="copy-btn" onclick="copyCode(this)">Copier</button></div>
+          <pre><span class="attr">version</span>: <span class="str">'3.9'</span>
+<span class="attr">services</span>:
+  <span class="attr">api</span>:
+    <span class="attr">build</span>: .
+    <span class="attr">ports</span>: [<span class="str">"3000:3000"</span>]
+    <span class="attr">environment</span>:
+      <span class="attr">DATABASE_URL</span>: <span class="str">postgresql://user:pass@db:5432/myapp</span>
+    <span class="attr">depends_on</span>:
+      <span class="attr">db</span>:
+        <span class="attr">condition</span>: <span class="str">service_healthy</span>
+
+  <span class="attr">db</span>:
+    <span class="attr">image</span>: <span class="str">postgres:16-alpine</span>
+    <span class="attr">environment</span>:
+      <span class="attr">POSTGRES_PASSWORD</span>: <span class="str">pass</span>
+      <span class="attr">POSTGRES_DB</span>: <span class="str">myapp</span>
+    <span class="attr">volumes</span>:
+      - <span class="str">pgdata:/var/lib/postgresql/data</span>
+    <span class="attr">healthcheck</span>:
+      <span class="attr">test</span>: [<span class="str">"CMD"</span>, <span class="str">"pg_isready"</span>]
+      <span class="attr">interval</span>: <span class="str">5s</span>
+
+  <span class="attr">redis</span>:
+    <span class="attr">image</span>: <span class="str">redis:7-alpine</span>
+
+<span class="attr">volumes</span>:
+  <span class="attr">pgdata</span>:</pre>
+        </div>
+      </div>
+      <div class="bottom-nav">
+        <button class="btn btn-ghost" onclick="showPage('m3-crypto', document.querySelector('[data-page=m3-crypto]'))">← Cryptographie</button>
+        <button class="btn btn-primary" onclick="markDone('m4-docker'); showPage('m4-cicd', document.querySelector('[data-page=m4-cicd]'))">Suivant : CI/CD →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- M4 CICD -->
+  <div id="page-m4-cicd" class="page">
+    <div class="topbar">
+      <div class="breadcrumb">Module 4 <span>/ CI/CD & GitHub Actions</span></div>
+      <span class="difficulty-badge badge-expert">Expert</span>
+    </div>
+    <div class="content">
+      <div class="module-hero">
+        <div class="module-number">// MODULE 4.2</div>
+        <h1 class="module-title">CI/CD &<br>GitHub Actions</h1>
+        <p class="module-desc">L'intégration et le déploiement continus automatisent les tests et le déploiement. Zéro intervention manuelle, zéro erreur humaine.</p>
+      </div>
+      <div class="section">
+        <h2 class="section-title">Pipeline GitHub Actions complet</h2>
+        <div class="code-block">
+          <div class="code-header"><span class="code-lang">YAML (.github/workflows/deploy.yml)</span><button class="copy-btn" onclick="copyCode(this)">Copier</button></div>
+          <pre><span class="attr">name</span>: <span class="str">CI/CD Pipeline</span>
+
+<span class="attr">on</span>:
+  <span class="attr">push</span>:
+    <span class="attr">branches</span>: [main]
+  <span class="attr">pull_request</span>:
+    <span class="attr">branches</span>: [main]
+
+<span class="attr">jobs</span>:
+  <span class="attr">test</span>:
+    <span class="attr">runs-on</span>: <span class="str">ubuntu-latest</span>
+    <span class="attr">steps</span>:
+      - <span class="attr">uses</span>: <span class="str">actions/checkout@v4</span>
+      - <span class="attr">uses</span>: <span class="str">actions/setup-node@v4</span>
+        <span class="attr">with</span>: { <span class="attr">node-version</span>: <span class="str">'20'</span> }
+      - <span class="attr">run</span>: <span class="str">npm ci</span>
+      - <span class="attr">run</span>: <span class="str">npm run lint</span>
+      - <span class="attr">run</span>: <span class="str">npm test -- --coverage</span>
+      - <span class="attr">run</span>: <span class="str">npm audit --audit-level=high</span>  <span class="cm"># sécurité !</span>
+
+  <span class="attr">deploy</span>:
+    <span class="attr">needs</span>: <span class="str">test</span>            <span class="cm"># seulement si les tests passent</span>
+    <span class="attr">if</span>: <span class="str">github.ref == 'refs/heads/main'</span>
+    <span class="attr">runs-on</span>: <span class="str">ubuntu-latest</span>
+    <span class="attr">steps</span>:
+      - <span class="attr">uses</span>: <span class="str">actions/checkout@v4</span>
+      - <span class="attr">name</span>: <span class="str">Build & Push Docker image</span>
+        <span class="attr">run</span>: |
+          docker build -t monapp:${{ github.sha }} .
+          docker push monregistry/monapp:${{ github.sha }}
+      - <span class="attr">name</span>: <span class="str">Deploy to production</span>
+        <span class="attr">run</span>: <span class="str">ssh deploy@server "docker pull && docker-compose up -d"</span></pre>
+        </div>
+      </div>
+      <div class="bottom-nav">
+        <button class="btn btn-ghost" onclick="showPage('m4-docker', document.querySelector('[data-page=m4-docker]'))">← Docker</button>
+        <button class="btn btn-primary" onclick="markDone('m4-cicd'); showPage('m4-cloud', document.querySelector('[data-page=m4-cloud]'))">Suivant : Cloud →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- M4 CLOUD -->
+  <div id="page-m4-cloud" class="page">
+    <div class="topbar">
+      <div class="breadcrumb">Module 4 <span>/ Cloud & Architecture</span></div>
+      <span class="difficulty-badge badge-expert">Expert</span>
+    </div>
+    <div class="content">
+      <div class="module-hero">
+        <div class="module-number">// MODULE 4.3</div>
+        <h1 class="module-title">Architecture Cloud<br>& Microservices</h1>
+        <p class="module-desc">Les architectures modernes sont distribuées, scalables et résilientes. Comprendre AWS, les microservices et les patterns d'architecture te place au niveau senior.</p>
+      </div>
+      <div class="section">
+        <h2 class="section-title">Services AWS clés</h2>
+        <div class="cards-grid">
+          <div class="concept-card"><div class="card-icon">🖥️</div><div class="card-title">EC2</div><div class="card-desc">Serveurs virtuels. Choisis selon CPU/RAM/réseau. Scaling horizontal avec Auto Scaling Groups.</div></div>
+          <div class="concept-card"><div class="card-icon">🗄️</div><div class="card-title">RDS</div><div class="card-desc">Bases de données gérées (PostgreSQL, MySQL). Multi-AZ pour la haute disponibilité.</div></div>
+          <div class="concept-card"><div class="card-icon">📦</div><div class="card-title">S3</div><div class="card-desc">Stockage objet illimité. Hébergement statique, sauvegardes, CDN avec CloudFront.</div></div>
+          <div class="concept-card"><div class="card-icon">⚡</div><div class="card-title">Lambda</div><div class="card-desc">Serverless — payer uniquement à l'exécution. Idéal pour les tâches événementielles.</div></div>
+          <div class="concept-card"><div class="card-icon">🔐</div><div class="card-title">IAM</div><div class="card-desc">Gestion des droits. Principe du moindre privilège : chaque service/user a le minimum nécessaire.</div></div>
+          <div class="concept-card"><div class="card-icon">🌐</div><div class="card-title">CloudFront</div><div class="card-desc">CDN mondial. Cache le contenu au plus proche des utilisateurs, réduit la latence.</div></div>
+        </div>
+      </div>
+      <div class="section">
+        <h2 class="section-title">Bilan du cursus & Prochaines étapes</h2>
+        <div class="callout callout-tip">
+          <div class="callout-label">🎓 Tu as couvert</div>
+          HTML5 sémantique · CSS3 Flexbox/Grid · JavaScript ES2024 · Node.js/Express · SQL/NoSQL · REST/GraphQL · OWASP Top 10 · JWT/OAuth2 · Pentest · Cryptographie · Docker · CI/CD · AWS
+        </div>
+        <div class="callout callout-info">
+          <div class="callout-label">🚀 Prochaines étapes recommandées</div>
+          1. Construis 3 projets réels (portfolio) → 2. Passe CompTIA Security+ → 3. Pratique sur HackTheBox → 4. Vise CEH v12 → 5. OSCP pour le niveau expert
+        </div>
+      </div>
+      <div class="bottom-nav">
+        <button class="btn btn-ghost" onclick="showPage('m4-cicd', document.querySelector('[data-page=m4-cicd]'))">← CI/CD</button>
+        <button class="btn btn-primary" onclick="markDone('m4-cloud'); showPage('home', document.querySelector('[data-page=home]'))">🎉 Retour à l'accueil</button>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /main -->
+
+<script>
+const pages = document.querySelectorAll('.page');
+const navItems = document.querySelectorAll('.nav-item');
+const done = new Set();
+
+function showPage(id, navEl) {
+  pages.forEach(p => p.classList.remove('active'));
+  navItems.forEach(n => n.classList.remove('active'));
+  
+  const page = document.getElementById('page-' + id);
+  if (page) page.classList.add('active');
+  if (navEl) navEl.classList.add('active');
+  
+  window.scrollTo(0, 0);
+}
+
+function markDone(id) {
+  done.add(id);
+  const navEl = document.querySelector(`[data-page="${id}"]`);
+  if (navEl && !navEl.classList.contains('done')) {
+    navEl.classList.add('done');
+  }
+  updateProgress();
+}
+
+function updateProgress() {
+  const total = 13;
+  const pct = Math.round((done.size / total) * 100);
+  document.getElementById('prog-pct').textContent = pct + '%';
+  document.getElementById('prog-fill').style.width = pct + '%';
+}
+
+function checkQuiz(qId, optEl, isCorrect) {
+  const opts = document.querySelectorAll('#' + qId + ' .quiz-opt');
+  opts.forEach(o => o.style.pointerEvents = 'none');
+  
+  if (isCorrect) {
+    optEl.classList.add('correct');
+    document.getElementById(qId + '-ok').classList.add('show');
+  } else {
+    optEl.classList.add('wrong');
+    document.getElementById(qId + '-ko').classList.add('show');
+    // Highlight correct one
+    opts.forEach(o => {
+      if (o.getAttribute('onclick')?.includes('true')) o.classList.add('correct');
+    });
+  }
+}
+
+function copyCode(btn) {
+  const pre = btn.closest('.code-block').querySelector('pre');
+  const text = pre.innerText;
+  navigator.clipboard.writeText(text).then(() => {
+    btn.textContent = 'Copié ✓';
+    setTimeout(() => btn.textContent = 'Copier', 2000);
+  });
+}
+</script>
+</body>
+</html>
